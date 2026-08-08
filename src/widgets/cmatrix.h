@@ -22,14 +22,31 @@ struct MatrixState {
 inline ftxui::Component create_cmatrix_widget() {
     auto state = std::make_shared<MatrixState>();
     return ftxui::Renderer([state] {
+        int w = ftxui::Terminal::Size().dimx / 2 - 4;
+        int h = ftxui::Terminal::Size().dimy / 2 - 4;
+        if (w < 10) w = 10;
+        if (h < 5) h = 5;
+
+        // Resize grid dynamically
+        while(state->grid.size() < h) {
+            state->grid.push_back(std::string(w, ' '));
+        }
+        while(state->grid.size() > h) {
+            state->grid.pop_back();
+        }
+        for(auto& row : state->grid) {
+            if(row.size() < w) row.append(w - row.size(), ' ');
+            else if(row.size() > w) row.resize(w);
+        }
+
         auto now = std::chrono::steady_clock::now();
         if (now - state->last_update > std::chrono::milliseconds(100)) {
             state->last_update = now;
-            for(int y = state->height - 1; y > 0; --y) {
+            for(int y = h - 1; y > 0; --y) {
                 state->grid[y] = state->grid[y-1];
             }
-            std::string top(state->width, ' ');
-            for(int x = 0; x < state->width; ++x) {
+            std::string top(w, ' ');
+            for(int x = 0; x < w; ++x) {
                 if (state->gen() % 10 < 2) top[x] = (char)state->char_dist(state->gen);
             }
             state->grid[0] = top;

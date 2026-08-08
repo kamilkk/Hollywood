@@ -22,12 +22,12 @@
 #include "widgets/dnstop.h"
 #include "widgets/ccze.h"
 #include "widgets/sha256.h"
-#include "widgets/jp2a.h"
+#include "widgets/hackertyper.h"
 #include "widgets/nmap.h"
 #include "widgets/sysbench.h"
 #include "widgets/tshark.h"
 #include "widgets/geoip.h"
-#include "widgets/virustracker.h"
+#include "widgets/cryptominer.h"
 
 using namespace ftxui;
 
@@ -36,55 +36,47 @@ int main(int argc, char** argv) {
     HollywoodEngine engine;
 
     std::map<std::string, std::function<Component()>> factory = {
-        {"hexdump", create_hexdump_widget}, 
+        {"hexdump", create_hexdump_widget},
         {"htop", create_htop_widget},
-        {"cmatrix", create_cmatrix_widget}, 
+        {"cmatrix", create_cmatrix_widget},
         {"tree", create_tree_widget},
         {"ping", create_ping_widget},
         {"bmon", create_bmon_widget},
-        {"syslog", create_syslog_widget}, 
+        {"syslog", create_syslog_widget},
         {"speedometer", create_speedometer_widget},
-        {"atop", create_atop_widget}, 
+        {"atop", create_atop_widget},
         {"iotop", create_iotop_widget},
-        {"ss", create_ss_widget}, 
+        {"ss", create_ss_widget},
         {"dnstop", create_dnstop_widget},
-        {"ccze", create_ccze_widget}, 
+        {"ccze", create_ccze_widget},
         {"sha256", create_sha256_widget},
-        {"jp2a", create_jp2a_widget}, 
+        {"hackertyper", create_hackertyper_widget},
         {"nmap", create_nmap_widget},
-        {"sysbench", create_sysbench_widget}, 
+        {"sysbench", create_sysbench_widget},
         {"tshark", create_tshark_widget},
-        {"geoip", create_geoip_widget}, 
-        {"virustracker", create_virustracker_widget}
+        {"geoip", create_geoip_widget},
+        {"cryptominer", create_cryptominer_widget}
     };
 
     std::vector<std::string> available_keys;
     for (const auto& pair : factory) available_keys.push_back(pair.first);
 
-    // Help Option
-    for (int i = 1; i < argc; ++i) {
-        std::string arg = argv[i];
-        if (arg == "--help" || arg == "-h") {
-            std::cout << "Hollywood Computer - Available Widgets:\n";
-            for (const auto& key : available_keys) {
-                std::cout << "  - " << key << "\n";
-            }
-            std::cout << "\nUsage: ./hollywood [widget1] [widget2] ... (max 4)\n";
-            return 0;
-        }
+    // Rule: Help message
+    if (argc > 1 && std::string(argv[1]) == "--help") {
+        std::cout << "Usage: hollywood [widget1] [widget2] ... (max 4)\n\nAvailable widgets:\n";
+        for (const auto& k : available_keys) std::cout << "  - " << k << "\n";
+        return 0;
     }
 
     std::vector<Component> active_widgets;
-
-    // Parse up to 4 arguments
     for (int i = 1; i < argc && active_widgets.size() < 4; ++i) {
-        std::string arg = argv[i];
-        if (factory.count(arg)) {
-            active_widgets.push_back(factory[arg]());
-            auto it = std::find(available_keys.begin(), available_keys.end(), arg);
+        std::string name = argv[i];
+        if (factory.find(name) != factory.end()) {
+            active_widgets.push_back(factory[name]());
+            auto it = std::find(available_keys.begin(), available_keys.end(), name);
             if (it != available_keys.end()) available_keys.erase(it);
         } else {
-            std::cerr << "Unknown widget: " << arg << "\n";
+            std::cerr << "Warning: Unknown widget '" << name << "'\n";
         }
     }
 
@@ -103,7 +95,7 @@ int main(int argc, char** argv) {
         return vbox({
             hbox({active_widgets[0]->Render() | flex, active_widgets[1]->Render() | flex}) | flex,
             hbox({active_widgets[2]->Render() | flex, active_widgets[3]->Render() | flex}) | flex
-        });
+        }) | flex;
     });
 
     auto screen = ScreenInteractive::Fullscreen();
