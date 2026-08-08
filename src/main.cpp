@@ -98,14 +98,38 @@ int main(int argc, char** argv) {
         available_keys.erase(available_keys.begin() + idx);
     }
 
-    // 4-Pane Layout (2x2)
-    int top_split = 50, bottom_split = 50, main_split = 50;
-    auto top_row = ResizableSplitLeft(active_widgets[0], active_widgets[1], &top_split);
-    auto bottom_row = ResizableSplitLeft(active_widgets[2], active_widgets[3], &bottom_split);
-    auto main_container = ResizableSplitTop(top_row, bottom_row, &main_split);
+    // 4-Pane Responsive Layout (2x2) using a master Renderer
+    auto main_container = Renderer([&] {
+        return vbox({
+            hbox({active_widgets[0]->Render() | flex, active_widgets[1]->Render() | flex}) | flex,
+            hbox({active_widgets[2]->Render() | flex, active_widgets[3]->Render() | flex}) | flex
+        });
+    });
 
     auto screen = ScreenInteractive::Fullscreen();
-    screen.Loop(main_container);
+    
+    // Add event handler for quitting
+    auto renderer = CatchEvent(main_container, [&](Event event) {
+        if (event == Event::Escape || event == Event::Character('q') || event == Event::Character('c')) {
+            screen.Exit();
+            return true;
+        }
+        return false;
+    });
+
+    // Background thread to constantly update the screen
+    std::atomic<bool> refresh_ui_continue = true;
+    std::thread refresh_ui([&] {
+        while (refresh_ui_continue) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            screen.PostEvent(Event::Custom);
+        }
+    });
+
+    screen.Loop(renderer);
+    
+    refresh_ui_continue = false;
+    refresh_ui.join();
 
     // Rule: Terminal Output Formatting
     std::cout << "\n[System shutdown... connection terminated.]\n" << std::endl;
