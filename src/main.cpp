@@ -66,7 +66,12 @@ int main(int argc, char** argv) {
 
     // Rule: Help message
     if (argc > 1 && std::string(argv[1]) == "--help") {
-        std::cout << "Usage: hollywood [--head] [--single] [widget1] [widget2] ... (max 4)\n\nAvailable widgets:\n";
+        std::cout << "Usage: hollywood [--head] [--single] [widget1] [widget2] ... (max 4)\n\n";
+        std::cout << "Options:\n";
+        std::cout << "  --head      Display widget names in their window borders.\n";
+        std::cout << "  --single    Fullscreen mode. Renders a single widget scaled to the entire terminal.\n";
+        std::cout << "  --help      Show this help message.\n\n";
+        std::cout << "Available widgets:\n";
         for (const auto& k : available_keys) std::cout << "  - " << k << "\n";
         return 0;
     }
