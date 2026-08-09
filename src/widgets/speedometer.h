@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <vector>
@@ -76,14 +78,14 @@ inline ftxui::Component create_speedometer_widget() {
             if (state->tx_history.size() > 400) state->tx_history.erase(state->tx_history.begin());
         }
         
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         int rx_graph_h = (h - 5) / 2;
         if (rx_graph_h < 2) rx_graph_h = 2;
         int tx_graph_h = h - 5 - rx_graph_h;
         if (tx_graph_h < 2) tx_graph_h = 2;
 
         auto build_pattern_chart = [](const std::vector<int>& history, ftxui::Color color, int height) {
-            int w = ftxui::Terminal::Size().dimx / 2 - 4;
+            int w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 4;
             if (w < 10) w = 10;
             
             ftxui::Elements rows;
@@ -130,8 +132,7 @@ inline ftxui::Component create_speedometer_widget() {
             ftxui::text(ss_tx.str() + " TB/s") | ftxui::color(ftxui::Color::RGB(205, 92, 92)) | ftxui::bold
         });
         
-        return ftxui::window(ftxui::text(" speedometer "), 
-            ftxui::vbox({
+        return (g_show_headers ? ftxui::window(ftxui::text(" speedometer "), ftxui::vbox({
                 ftxui::text(" [ LINK :: " + state->link_name + " ]") | ftxui::bold | ftxui::color(ftxui::Color::White),
                 ftxui::separator(),
                 rx_label,
@@ -139,7 +140,14 @@ inline ftxui::Component create_speedometer_widget() {
                 ftxui::separator(),
                 tx_label,
                 tx_graph
-            })
-        ) | ftxui::flex;
+            })) : ftxui::border(ftxui::vbox({
+                ftxui::text(" [ LINK :: " + state->link_name + " ]") | ftxui::bold | ftxui::color(ftxui::Color::White),
+                ftxui::separator(),
+                rx_label,
+                rx_graph,
+                ftxui::separator(),
+                tx_label,
+                tx_graph
+            }))) | ftxui::flex;
     });
 }

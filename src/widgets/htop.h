@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <vector>
@@ -134,12 +136,14 @@ inline ftxui::Component create_htop_widget() {
             procs.push_back(ftxui::text(ss.str()) | ftxui::color(c));
         }
 
-        return ftxui::window(ftxui::text(" htop "), 
-            ftxui::vbox({
+        return (g_show_headers ? ftxui::window(ftxui::text(" htop "), ftxui::vbox({
                 ftxui::vbox(bars),
                 ftxui::separator(),
                 ftxui::vbox(procs)
-            })
-        ) | ftxui::flex;
+            })) : ftxui::border(ftxui::vbox({
+                ftxui::vbox(bars),
+                ftxui::separator(),
+                ftxui::vbox(procs)
+            }))) | ftxui::flex;
     });
 }

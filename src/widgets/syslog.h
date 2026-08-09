@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <vector>
@@ -36,7 +38,7 @@ inline std::string get_current_timestamp() {
 inline ftxui::Component create_syslog_widget() {
     auto state = std::make_shared<SyslogState>();
     return ftxui::Renderer([state] {
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (h < 5) h = 5;
 
         auto now = std::chrono::steady_clock::now();
@@ -115,7 +117,7 @@ inline ftxui::Component create_syslog_widget() {
             if (lvl.size() < 5) lvl.append(5 - lvl.size(), ' ');
             lvl = "[" + lvl + "] ";
             
-            int w = ftxui::Terminal::Size().dimx / 2 - 2;
+            int w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
             int max_msg = w - 43; // ts(16) + daemon(19) + lvl(8) = 43
             if (max_msg < 0) max_msg = 0;
             
@@ -133,6 +135,6 @@ inline ftxui::Component create_syslog_widget() {
                 })
             );
         }
-        return ftxui::window(ftxui::text(" syslog "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" syslog "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

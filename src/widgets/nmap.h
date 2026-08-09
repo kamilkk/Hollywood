@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -34,7 +36,7 @@ struct NmapState {
     
     void add_line(ftxui::Element el) {
         lines.push_back(el);
-        int h = ftxui::Terminal::Size().dimy / 2 - 3;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 3;
         if (h < 5) h = 5;
         while(lines.size() > static_cast<size_t>(h)) {
             lines.erase(lines.begin());
@@ -140,6 +142,6 @@ inline ftxui::Component create_nmap_widget() {
             dom.push_back(el);
         }
         
-        return ftxui::window(ftxui::text(" nmap "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" nmap "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

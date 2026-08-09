@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -93,9 +95,9 @@ struct MinerState {
 inline ftxui::Component create_cryptominer_widget() {
     auto state = std::make_shared<MinerState>();
     return ftxui::Renderer([state] {
-        int max_w = ftxui::Terminal::Size().dimx / 2 - 2;
+        int max_w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
         if (max_w < 20) max_w = 20;
-        int max_h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int max_h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (max_h < 5) max_h = 5;
         
         auto now = std::chrono::steady_clock::now();
@@ -115,6 +117,6 @@ inline ftxui::Component create_cryptominer_widget() {
         final_dom.push_back(ftxui::separator());
         for(auto& l : state->lines) final_dom.push_back(l);
         
-        return ftxui::window(ftxui::text(" cryptominer "), ftxui::vbox(final_dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" cryptominer "), ftxui::vbox(final_dom)) : ftxui::border(ftxui::vbox(final_dom))) | ftxui::flex;
     });
 }

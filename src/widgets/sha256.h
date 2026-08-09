@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <vector>
@@ -79,6 +81,6 @@ inline ftxui::Component create_sha256_widget() {
         // Lines
         for(auto& l : state->lines) dom.push_back(l);
         
-        return ftxui::window(ftxui::text(" sha256sum "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" sha256sum "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

@@ -31,6 +31,9 @@
 
 using namespace ftxui;
 
+bool g_show_headers = false;
+bool g_single_mode = false;
+
 int main(int argc, char** argv) {
     // Inject Engine
     HollywoodEngine engine;
@@ -63,14 +66,23 @@ int main(int argc, char** argv) {
 
     // Rule: Help message
     if (argc > 1 && std::string(argv[1]) == "--help") {
-        std::cout << "Usage: hollywood [widget1] [widget2] ... (max 4)\n\nAvailable widgets:\n";
+        std::cout << "Usage: hollywood [--head] [--single] [widget1] [widget2] ... (max 4)\n\nAvailable widgets:\n";
         for (const auto& k : available_keys) std::cout << "  - " << k << "\n";
         return 0;
     }
 
+    std::vector<std::string> args;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--head") g_show_headers = true;
+        else if (arg == "--single") g_single_mode = true;
+        else args.push_back(arg);
+    }
+
+    int max_widgets = g_single_mode ? 1 : 4;
     std::vector<Component> active_widgets;
-    for (int i = 1; i < argc && active_widgets.size() < 4; ++i) {
-        std::string name = argv[i];
+    for (const auto& name : args) {
+        if (active_widgets.size() >= max_widgets) break;
         if (factory.find(name) != factory.end()) {
             active_widgets.push_back(factory[name]());
             auto it = std::find(available_keys.begin(), available_keys.end(), name);
@@ -83,27 +95,30 @@ int main(int argc, char** argv) {
     // Fill the rest randomly
     std::random_device rd;
     std::mt19937 gen(rd());
-    while (active_widgets.size() < 4 && !available_keys.empty()) {
+    while (active_widgets.size() < max_widgets && !available_keys.empty()) {
         std::uniform_int_distribution<> dis(0, available_keys.size() - 1);
         int idx = dis(gen);
         active_widgets.push_back(factory[available_keys[idx]]());
         available_keys.erase(available_keys.begin() + idx);
     }
 
-    // 4-Pane Responsive Layout (2x2) using a master Renderer
     auto main_container = Renderer([&] {
-        int w = Terminal::Size().dimx / 2;
-        int h = Terminal::Size().dimy / 2;
-        return vbox({
-            hbox({
-                active_widgets[0]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
-                active_widgets[1]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
-            }),
-            hbox({
-                active_widgets[2]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
-                active_widgets[3]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
-            })
-        });
+        if (g_single_mode) {
+            return active_widgets[0]->Render();
+        } else {
+            int w = Terminal::Size().dimx / 2;
+            int h = Terminal::Size().dimy / 2;
+            return vbox({
+                hbox({
+                    active_widgets[0]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
+                    active_widgets[1]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
+                }),
+                hbox({
+                    active_widgets[2]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
+                    active_widgets[3]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
+                })
+            });
+        }
     });
 
     auto screen = ScreenInteractive::Fullscreen();

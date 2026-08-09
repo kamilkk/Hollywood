@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <vector>
@@ -170,6 +172,6 @@ inline ftxui::Component create_atop_widget() {
             lines.push_back(ftxui::text(row) | ftxui::color(c));
         }
         
-        return ftxui::window(ftxui::text(" atop "), ftxui::vbox(lines)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" atop "), ftxui::vbox(lines)) : ftxui::border(ftxui::vbox(lines))) | ftxui::flex;
     });
 }

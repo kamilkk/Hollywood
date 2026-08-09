@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -224,7 +226,7 @@ inline ftxui::Component create_hackertyper_widget() {
                     char c = state->code[state->pos++];
                     if (c == '\n') {
                         state->lines.push_back("");
-                        int h = ftxui::Terminal::Size().dimy / 2 - 3;
+                        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 3;
                         if (h < 5) h = 5;
                         if (state->lines.size() > static_cast<size_t>(h)) {
                             state->lines.erase(state->lines.begin());
@@ -243,12 +245,12 @@ inline ftxui::Component create_hackertyper_widget() {
         
         ftxui::Elements dom;
         bool cursor_on = (std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count() / 300) % 2 == 0;
-        int max_width = ftxui::Terminal::Size().dimx / 2 - 4; // approximate box width in grid
+        int max_width = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 4; // approximate box width in grid
         if (max_width < 10) max_width = 10;
         
         for (size_t i = 0; i < state->lines.size(); ++i) {
             dom.push_back(hackertyper_colorize(state->lines[i], cursor_on, i == state->lines.size() - 1, max_width));
         }
-        return ftxui::window(ftxui::text(" hackertyper "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" hackertyper "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

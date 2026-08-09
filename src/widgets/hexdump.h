@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <string>
@@ -31,8 +33,8 @@ struct HexState {
 inline ftxui::Component create_hexdump_widget() {
     auto state = std::make_shared<HexState>();
     return ftxui::Renderer([state] {
-        int w = ftxui::Terminal::Size().dimx / 2 - 2;
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (h < 5) h = 5;
         if (w < 20) w = 20;
 
@@ -69,6 +71,6 @@ inline ftxui::Component create_hexdump_widget() {
         for (const auto& line : state->lines) {
             dom_lines.push_back(ftxui::text(line) | ftxui::color(state->color));
         }
-        return ftxui::window(ftxui::text(" hexdump "), ftxui::vbox(dom_lines)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" hexdump "), ftxui::vbox(dom_lines)) : ftxui::border(ftxui::vbox(dom_lines))) | ftxui::flex;
     });
 }

@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <string>
@@ -49,7 +51,7 @@ inline std::string gen_file_name(std::mt19937& gen) {
 inline ftxui::Component create_tree_widget() {
     auto state = std::make_shared<TreeState>();
     return ftxui::Renderer([state] {
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (h < 5) h = 5;
 
         auto now = std::chrono::steady_clock::now();
@@ -130,6 +132,6 @@ inline ftxui::Component create_tree_widget() {
                 })
             );
         }
-        return ftxui::window(ftxui::text(" tree / "), ftxui::vbox(dom_lines)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" tree / "), ftxui::vbox(dom_lines)) : ftxui::border(ftxui::vbox(dom_lines))) | ftxui::flex;
     });
 }

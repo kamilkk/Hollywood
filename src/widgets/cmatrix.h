@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <string>
@@ -46,8 +48,8 @@ inline ftxui::Color get_matrix_color(float intensity) {
 inline ftxui::Component create_cmatrix_widget() {
     auto state = std::make_shared<MatrixState>();
     return ftxui::Renderer([state] {
-        int w = ftxui::Terminal::Size().dimx / 2 - 2;
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (w < 10) w = 10;
         if (h < 5) h = 5;
 
@@ -121,6 +123,6 @@ inline ftxui::Component create_cmatrix_widget() {
             rows.push_back(ftxui::hbox(cols));
         }
         
-        return ftxui::window(ftxui::text(" cmatrix "), ftxui::vbox(rows)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" cmatrix "), ftxui::vbox(rows)) : ftxui::border(ftxui::vbox(rows))) | ftxui::flex;
     });
 }

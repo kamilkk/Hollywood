@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -69,9 +71,9 @@ inline ftxui::Component create_sysbench_widget() {
             state->tick();
         }
         
-        int total_h = ftxui::Terminal::Size().dimy / 2 - 4; 
+        int total_h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 4; 
         if (total_h < 6) total_h = 6;
-        int total_w = ftxui::Terminal::Size().dimx / 2 - 2; 
+        int total_w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2; 
         if (total_w < 20) total_w = 20;
         
         int top_h = total_h / 2;
@@ -135,8 +137,7 @@ inline ftxui::Component create_sysbench_widget() {
             build_pattern_chart(state->disk_hist, ftxui::Color::Blue, bot_h, right_w)
         });
         
-        return ftxui::window(ftxui::text(" sysbench "), 
-            ftxui::vbox({
+        return (g_show_headers ? ftxui::window(ftxui::text(" sysbench "), ftxui::vbox({
                 cpu_graph,
                 ftxui::separator(),
                 ftxui::hbox({
@@ -144,7 +145,14 @@ inline ftxui::Component create_sysbench_widget() {
                     ftxui::separator(),
                     disk_graph
                 })
-            })
-        ) | ftxui::flex;
+            })) : ftxui::border(ftxui::vbox({
+                cpu_graph,
+                ftxui::separator(),
+                ftxui::hbox({
+                    mem_graph,
+                    ftxui::separator(),
+                    disk_graph
+                })
+            }))) | ftxui::flex;
     });
 }

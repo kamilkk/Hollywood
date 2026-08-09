@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -82,7 +84,7 @@ struct GeoIpState {
             {stat, stat_col, true}
         };
         
-        int max_w = ftxui::Terminal::Size().dimx / 2 - 2;
+        int max_w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
         if (max_w < 20) max_w = 20;
         
         ftxui::Elements final_els;
@@ -105,7 +107,7 @@ struct GeoIpState {
         
         lines.push_back(ftxui::hbox(final_els));
         
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (h < 5) h = 5;
         while(lines.size() > static_cast<size_t>(h)) {
             lines.erase(lines.begin());
@@ -154,6 +156,6 @@ inline ftxui::Component create_geoip_widget() {
         
         ftxui::Elements dom;
         for(auto& l : state->lines) dom.push_back(l);
-        return ftxui::window(ftxui::text(" geoip "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" geoip "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

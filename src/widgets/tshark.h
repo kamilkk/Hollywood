@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <ftxui/screen/terminal.hpp>
 #include <random>
 #include <memory>
@@ -100,7 +102,7 @@ struct TsharkState {
             {info, ftxui::Color::White}
         };
         
-        int max_w = ftxui::Terminal::Size().dimx / 2 - 2;
+        int max_w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
         if (max_w < 20) max_w = 20;
         
         ftxui::Elements final_els;
@@ -123,7 +125,7 @@ struct TsharkState {
         
         lines.push_back(ftxui::hbox(final_els));
         
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
         if (h < 5) h = 5;
         while(lines.size() > static_cast<size_t>(h)) {
             lines.erase(lines.begin());
@@ -172,6 +174,6 @@ inline ftxui::Component create_tshark_widget() {
         
         ftxui::Elements dom;
         for(auto& l : state->lines) dom.push_back(l);
-        return ftxui::window(ftxui::text(" tshark "), ftxui::vbox(dom)) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" tshark "), ftxui::vbox(dom)) : ftxui::border(ftxui::vbox(dom))) | ftxui::flex;
     });
 }

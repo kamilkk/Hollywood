@@ -1,6 +1,8 @@
 #pragma once
 #include <ftxui/component/component.hpp>
 #include <ftxui/dom/elements.hpp>
+extern bool g_show_headers;
+extern bool g_single_mode;
 #include <random>
 #include <memory>
 #include <string>
@@ -33,8 +35,8 @@ inline ftxui::Color get_bmon_color(float usage) {
 inline ftxui::Component create_bmon_widget() {
     auto state = std::make_shared<BmonState>();
     return ftxui::Renderer([state] {
-        int h = ftxui::Terminal::Size().dimy / 2 - 2;
-        int w = ftxui::Terminal::Size().dimx / 2 - 2;
+        int h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
+        int w = (g_single_mode ? ftxui::Terminal::Size().dimx : (ftxui::Terminal::Size().dimx / 2)) - 2;
         int bar_width = w - 32;
         if (bar_width < 10) bar_width = 10;
         
@@ -106,8 +108,6 @@ inline ftxui::Component create_bmon_widget() {
             );
         }
 
-        return ftxui::window(ftxui::text(" bmon "), 
-            ftxui::vbox(rows)
-        ) | ftxui::flex;
+        return (g_show_headers ? ftxui::window(ftxui::text(" bmon "), ftxui::vbox(rows)) : ftxui::border(ftxui::vbox(rows))) | ftxui::flex;
     });
 }
