@@ -123,7 +123,7 @@ struct TsharkState {
         
         lines.push_back(ftxui::hbox(final_els));
         
-        int h = ftxui::Terminal::Size().dimy / 2 - 3;
+        int h = ftxui::Terminal::Size().dimy / 2 - 2;
         if (h < 5) h = 5;
         while(lines.size() > static_cast<size_t>(h)) {
             lines.erase(lines.begin());
