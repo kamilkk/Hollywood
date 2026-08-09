@@ -8,10 +8,50 @@
 #include <chrono>
 
 struct ShaState {
-    std::vector<std::string> lines;
     std::mt19937 gen;
+    std::vector<ftxui::Element> lines;
     std::chrono::steady_clock::time_point last_update = std::chrono::steady_clock::now();
-    ShaState() : gen(std::random_device{}()) {}
+    int files_processed = 0;
+    int speed = 0;
+    std::string target_hash;
+    
+    std::string gen_hash() {
+        static const char chars[] = "0123456789abcdef";
+        std::string hash(64, '0');
+        for(int i=0; i<64; ++i) hash[i] = chars[gen() % 16];
+        return hash;
+    }
+    
+    std::string gen_file() {
+        const char* dirs[] = {"/usr/bin/", "/usr/lib/", "/etc/ssl/", "/var/log/", "/opt/da_vinci/", "/sys/firmware/"};
+        const char* names[] = {"sudo", "libc.so.6", "shadow", "auth.log", "payload.bin", "vmlinuz", "sshd_config", "master.key"};
+        const char* exts[] = {"", ".so", ".gz", ".pem", ".enc", ".bak"};
+        
+        return std::string(dirs[gen() % 6]) + names[gen() % 8] + exts[gen() % 6];
+    }
+    
+    void tick() {
+        int burst = 2 + gen() % 5;
+        files_processed += burst;
+        speed = burst * (1000 / 50); // 50ms tick
+        
+        for(int i = 0; i < burst; ++i) {
+            bool match = (gen() % 150 == 0); // rare match
+            std::string hash = match ? target_hash : gen_hash();
+            
+            lines.insert(lines.begin(), ftxui::hbox({
+                ftxui::text(hash + "  ") | (match ? ftxui::color(ftxui::Color::RedLight) | ftxui::bold : ftxui::color(ftxui::Color::Green)),
+                ftxui::text(gen_file()) | (match ? ftxui::color(ftxui::Color::RedLight) : ftxui::color(ftxui::Color::White))
+            }));
+        }
+        
+        if (lines.size() > 100) lines.resize(100);
+    }
+    
+    ShaState() : gen(std::random_device{}()) {
+        target_hash = gen_hash();
+        for(int i=0; i<50; ++i) tick();
+    }
 };
 
 inline ftxui::Component create_sha256_widget() {
@@ -20,17 +60,25 @@ inline ftxui::Component create_sha256_widget() {
         auto now = std::chrono::steady_clock::now();
         if (now - state->last_update > std::chrono::milliseconds(50)) {
             state->last_update = now;
-            static const char chars[] = "0123456789abcdef";
-            std::uniform_int_distribution<> c_dist{0, 15};
-            std::string hash = "";
-            for(int i=0; i<64; ++i) hash += chars[c_dist(state->gen)];
-            
-            state->lines.push_back(hash + "  file_" + std::to_string(state->gen()%1000) + ".bin");
-            if(state->lines.size() > 25) state->lines.erase(state->lines.begin());
+            state->tick();
         }
         
         ftxui::Elements dom;
-        for(auto& l : state->lines) dom.push_back(ftxui::text(l) | ftxui::color(ftxui::Color::Cyan));
+        
+        // Header
+        dom.push_back(ftxui::hbox({
+            ftxui::text(" TARGET: ") | ftxui::bold | ftxui::color(ftxui::Color::GrayLight),
+            ftxui::text(state->target_hash.substr(0, 32) + "... ") | ftxui::color(ftxui::Color::RedLight) | ftxui::bold,
+            ftxui::text(" | PROCESSED: ") | ftxui::bold | ftxui::color(ftxui::Color::GrayLight),
+            ftxui::text(std::to_string(state->files_processed)) | ftxui::color(ftxui::Color::Cyan),
+            ftxui::text(" | SPEED: ") | ftxui::bold | ftxui::color(ftxui::Color::GrayLight),
+            ftxui::text(std::to_string(state->speed) + " H/s") | ftxui::color(ftxui::Color::Cyan)
+        }));
+        dom.push_back(ftxui::separator());
+        
+        // Lines
+        for(auto& l : state->lines) dom.push_back(l);
+        
         return ftxui::window(ftxui::text(" sha256sum "), ftxui::vbox(dom)) | ftxui::flex;
     });
 }
