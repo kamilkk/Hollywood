@@ -46,7 +46,7 @@ struct HtopState {
         std::uniform_real_distribution<float> mem_dist{0.1f, 15.0f};
         std::uniform_int_distribution<> time_dist{0, 3600};
 
-        for(int i=0; i<15; ++i) {
+        for(int i=0; i<100; ++i) {
             procs.push_back({
                 pid_dist(gen), users[usr_dist(gen)], cmds[cmd_dist(gen)],
                 cpu_dist(gen), mem_dist(gen), time_dist(gen)
@@ -118,9 +118,13 @@ inline ftxui::Component create_htop_widget() {
             );
         }
         
+        int max_h = (g_single_mode ? ftxui::Terminal::Size().dimy : (ftxui::Terminal::Size().dimy / 2)) - 2;
+        int proc_count = max_h - 6; // 4 CPUs + 1 separator + 1 header = 6 lines overhead
+        if (proc_count < 1) proc_count = 1;
+        
         ftxui::Elements procs;
         procs.push_back(ftxui::text("  PID USER       PRI  NI  VIRT   RES S  CPU%  MEM%   TIME+  Command") | ftxui::bold);
-        for(int i = 0; i < 15 && i < state->procs.size(); ++i) {
+        for(int i = 0; i < proc_count && i < state->procs.size(); ++i) {
             const auto& p = state->procs[i];
             
             std::stringstream ss;
