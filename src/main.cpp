@@ -92,10 +92,18 @@ int main(int argc, char** argv) {
 
     // 4-Pane Responsive Layout (2x2) using a master Renderer
     auto main_container = Renderer([&] {
+        int w = Terminal::Size().dimx / 2;
+        int h = Terminal::Size().dimy / 2;
         return vbox({
-            hbox({active_widgets[0]->Render() | flex, active_widgets[1]->Render() | flex}) | flex,
-            hbox({active_widgets[2]->Render() | flex, active_widgets[3]->Render() | flex}) | flex
-        }) | flex;
+            hbox({
+                active_widgets[0]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
+                active_widgets[1]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
+            }),
+            hbox({
+                active_widgets[2]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h),
+                active_widgets[3]->Render() | size(WIDTH, EQUAL, w) | size(HEIGHT, EQUAL, h)
+            })
+        });
     });
 
     auto screen = ScreenInteractive::Fullscreen();
